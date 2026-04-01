@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Alpha Tracker Pro | The Insider Edge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .glass-card { background: rgba(12, 19, 34, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.05); }
+        .modal-bg { background: rgba(3, 7, 12, 0.96); backdrop-filter: blur(10px); }
+        @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .ticker-move { display: inline-block; animation: scroll 35s linear infinite; }
+        .heatmap-bar { height: 6px; border-radius: 3px; background: #141e30; overflow: hidden; }
+        .alert-pop { animation: slideIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .blur-text { filter: blur(4px); user-select: none; color: #5a7a96; }
+    </style>
+</head>
+<body class="bg-[#03070c] text-[#c8d6e5] font-sans antialiased overflow-x-hidden">
+
+    <div id="alert-toast" class="fixed top-20 right-4 z-[60] hidden alert-pop cursor-pointer">
+        <div class="glass-card border-[#10b981] border-2 p-4 rounded-2xl shadow-[0_0_30px_rgba(16,185,129,0.4)] max-w-xs bg-gradient-to-br from-[#0e1629] to-[#03070c]">
+            <div class="flex items-center gap-3">
+                <div class="bg-[#10b981] p-1.5 rounded-lg text-black animate-pulse"><i data-lucide="lock" size="16"></i></div>
+                <div>
+                    <p class="text-[10px] font-black text-[#10b981] uppercase tracking-widest">PRO SIGNAL DETECTED</p>
+                    <p class="text-xs text-white font-bold leading-tight">Cluster detected in <span class="blur-text">ENERGY SECTOR</span></p>
+                    <p class="text-[9px] text-[#5a7a96] mt-1 font-bold italic underline">Unlock Alpha Pro to reveal ticker →</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overflow-hidden whitespace-nowrap bg-[#10b98110] border-b border-[#10b98130] py-2 text-[10px] font-mono font-bold uppercase text-[#10b981]">
+        <div class="ticker-move">
+            <span>MARK ALFORD SOLD $AAPL ● MICHAEL MCCAUL BOUGHT $VLV +18% ● JOHN HICKENLOOPER BOUGHT $ETN ● RO KHANNA SOLD $ASML ● CLUSTER ALERT: ENERGY SECTOR ● </span>
+            <span>MARK ALFORD SOLD $AAPL ● MICHAEL MCCAUL BOUGHT $VLV +18% ● JOHN HICKENLOOPER BOUGHT $ETN ● RO KHANNA SOLD $ASML ● CLUSTER ALERT: ENERGY SECTOR ● </span>
+        </div>
+    </div>
+
+    <header class="p-4 lg:px-8 flex flex-col md:flex-row gap-4 justify-between items-center border-b border-[#141e30] sticky top-0 bg-[#03070c]/95 z-40 backdrop-blur-md">
+        <div class="flex items-center gap-3 w-full md:w-auto">
+            <div class="bg-[#10b981] p-1.5 rounded-lg text-[#03070c]"><i data-lucide="trending-up"></i></div>
+            <h1 class="text-xl font-black text-white italic tracking-tighter uppercase underline decoration-[#10b981] decoration-4 underline-offset-4">ALPHA<span class="text-[#10b981]">PRO</span></h1>
+        </div>
+
+        <div class="relative w-full max-w-md group">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#5a7a96] group-focus-within:text-[#10b981]"><i data-lucide="search" size="18"></i></div>
+            <input type="text" id="main-search" placeholder="Search politician, ticker, or sector..."
+                class="w-full bg-[#141e30] border border-[#141e30] focus:border-[#10b981]/50 rounded-2xl py-2.5 pl-10 pr-4 text-sm outline-none transition-all text-white placeholder:text-[#5a7a96]">
+        </div>
+
+        <div class="flex gap-2 w-full md:w-auto justify-end items-center">
+            <button id="open-chart" class="text-[10px] font-bold text-[#5a7a96] hover:text-white px-3 transition-colors uppercase tracking-widest">Compare Plans</button>
+            <button id="filter-toggle" class="relative bg-[#141e30] p-2.5 rounded-xl text-[#5a7a96] hover:text-white border border-transparent">
+                <i data-lucide="filter" size="18"></i>
+                <span id="filter-badge" class="absolute -top-1 -right-1 bg-[#10b981] text-[#03070c] text-[8px] font-black px-1.5 rounded-full hidden">!</span>
+            </button>
+            <button class="bg-[#10b981] text-[#03070c] text-[10px] px-6 py-2.5 rounded-xl font-black uppercase tracking-widest shadow-[0_0_20px_rgba(16,185,129,0.2)]" onclick="toggleModal()">Go Pro</button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 lg:p-8 grid grid-cols-12 gap-6 pb-28">
+        <aside class="col-span-12 lg:col-span-4 space-y-6 order-2 lg:order-1">
+            <div class="glass-card rounded-3xl p-6 border-l-4 border-[#10b981]">
+                <h3 class="text-white font-bold text-sm mb-6 flex items-center gap-2 italic text-white uppercase tracking-tighter">
+                    <i data-lucide="activity" class="text-[#10b981]" size="18"></i> Sector Rotation
+                </h3>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-[10px] font-bold mb-1 uppercase text-white"><span>Software</span> <span class="text-[#10b981]">88% Bullish</span></div>
+                        <div class="heatmap-bar"><div class="h-full bg-[#10b981]" style="width: 88%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[10px] font-bold mb-1 uppercase text-[#5a7a96]"><span>Energy</span> <span class="text-yellow-500">Volatile</span></div>
+                        <div class="heatmap-bar"><div class="h-full bg-yellow-500" style="width: 42%"></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card rounded-3xl p-6">
+                <h3 class="text-white font-bold text-sm mb-4 italic text-white uppercase tracking-tighter">Top Performers</h3>
+                <div id="leaderboard" class="space-y-4"></div>
+            </div>
+        </aside>
+
+        <section class="col-span-12 lg:col-span-8 space-y-4 order-1 lg:order-2">
+            <div id="trade-container" class="space-y-4"></div>
+        </section>
+    </main>
+
+    <footer class="max-w-7xl mx-auto p-8 border-t border-[#141e30] mb-20 text-center">
+        <p class="text-[#5a7a96] text-[10px] font-bold uppercase tracking-[0.2em] mb-4">Official 2026 Transparency Portal</p>
+        <p class="text-[#5a7a96] text-[9px] leading-relaxed max-w-2xl mx-auto italic">
+            <strong>LEGAL DISCLAIMER:</strong> Alpha Tracker Pro is a data visualization tool for educational purposes only. We are not financial advisors. All stock market investments carry risk. Political trading disclosures may be subject to filing errors by the government. Past performance does not guarantee future results.
+        </p>
+    </footer>
+
+    <div id="chart-modal" class="fixed inset-0 z-[100] modal-bg hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-xl rounded-3xl overflow-hidden shadow-2xl border border-[#10b981]/20">
+            <div class="p-6 border-b border-[#141e30] flex justify-between items-center bg-[#0e1629]">
+                <h2 class="text-xl font-bold text-white tracking-tight">Institutional Access</h2>
+                <button id="close-chart" class="p-2 hover:bg-[#141e30] rounded-full text-[#5a7a96] hover:text-white transition-colors"><i data-lucide="x"></i></button>
+            </div>
+            <div class="p-0 overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="text-[#5a7a96] uppercase text-[10px] font-bold bg-[#03070c]/50">
+                        <tr><th class="p-5">Premium Feature</th><th class="p-5 text-center">Free</th><th class="p-5 text-center text-[#10b981]">Alpha Pro</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#141e30]">
+                        <tr><td class="p-5 text-white font-medium italic">Filing Latency</td><td class="p-5 text-center text-[#5a7a96]">24h Delay</td><td class="p-5 text-center font-black text-[#10b981]">Instant</td></tr>
+                        <tr><td class="p-5 text-white font-medium italic">Cluster AI Alerts</td><td class="p-5 text-center text-[#5a7a96]">No</td><td class="p-5 text-center font-black text-[#10b981]">Yes</td></tr>
+                        <tr><td class="p-5 text-white font-medium italic">Direct Audit Links</td><td class="p-5 text-center text-[#5a7a96]">Limited</td><td class="p-5 text-center font-black text-[#10b981]">Full PDF</td></tr>
+                        <tr><td class="p-5 text-white font-medium italic">One-Click Mirroring</td><td class="p-5 text-center text-[#5a7a96]">No</td><td class="p-5 text-center font-black text-[#10b981]">Active</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-6 bg-[#0e1629] text-center">
+                <button class="w-full bg-[#10b981] text-[#03070c] py-4 rounded-xl font-black uppercase tracking-tighter hover:brightness-110 transition-all">Start 7-Day Free Trial</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 glass-card border-t border-[#141e30] p-4 flex justify-around items-center z-50">
+        <button class="text-[#10b981] flex flex-col items-center"><i data-lucide="zap"></i><span class="text-[8px] font-bold mt-1 uppercase">Feed</span></button>
+        <button id="mobile-pro-btn" class="text-[#5a7a96] flex flex-col items-center"><i data-lucide="crown"></i><span class="text-[8px] font-bold mt-1 uppercase">Pro</span></button>
+    </nav>
+
+    <script>
+        const traders = [
+            {
+                name: "Mark Alford",
+                winRate: 68,
+                ticker: "AAPL",
+                action: "SELL",
+                value: "$15K-$50K",
+                date: "Apr 1, 2026",
+                streak: 2,
+                sector: "Tech",
+                receipt: "https://disclosures-clerk.house.gov/Public_Disclosure/FinancialDisclosure"
+            },
+            {
+                name: "Michael McCaul",
+                winRate: 81,
+                ticker: "VLV",
+                action: "BUY",
+                value: "$500K-$1M",
+                date: "Mar 30, 2026",
+                streak: 6,
+                sector: "Auto",
+                receipt: "https://disclosures-clerk.house.gov/Public_Disclosure/FinancialDisclosure"
+            },
+            {
+                name: "John Hickenlooper",
+                winRate: 72,
+                ticker: "ETN",
+                action: "BUY",
+                value: "$100K-$250K",
+                date: "Mar 26, 2026",
+                streak: 4,
+                sector: "Energy",
+                receipt: "https://www.senate.gov/slvp/financial_disclosure/"
+            },
+            {
+                name: "Ro Khanna",
+                winRate: 79,
+                ticker: "ASML",
+                action: "SELL",
+                value: "$1M+",
+                date: "Mar 25, 2026",
+                streak: 5,
+                sector: "Tech",
+                receipt: "https://disclosures-clerk.house.gov/Public_Disclosure/FinancialDisclosure"
+            }
+        ];
+
+        let activeFilter = 'ALL';
+        let searchText = '';
+
+        // UI Helpers
+        const modal = document.getElementById('chart-modal');
+        const toggleModal = () => modal.classList.toggle('hidden');
+       
+        // Connect UI Buttons
+        document.getElementById('open-chart').onclick = toggleModal;
+        document.getElementById('mobile-pro-btn').onclick = toggleModal;
+        document.getElementById('close-chart').onclick = toggleModal;
+        document.getElementById('alert-toast').onclick = toggleModal;
+
+        function updateFeed() {
+            const container = document.getElementById('trade-container');
+            const filtered = traders.filter(t => {
+                const matchesSearch = t.name.toLowerCase().includes(searchText.toLowerCase()) ||
+                                      t.ticker.toLowerCase().includes(searchText.toLowerCase()) ||
+                                      t.sector.toLowerCase().includes(searchText.toLowerCase());
+                const matchesFilter = activeFilter === 'ALL' || t.action === activeFilter;
+                return matchesSearch && matchesFilter;
+            });
+
+            container.innerHTML = filtered.length ? filtered.map(t => `
+                <div class="glass-card rounded-3xl p-6 hover:border-[#10b981]/30 transition-all group animate-in slide-in-from-bottom-2 duration-300">
+                    <div class="flex justify-between items-start">
+                        <div class="flex items-center gap-4">
+                            <div class="h-14 w-14 rounded-2xl bg-[#141e30] border border-[#10b981]/10 flex items-center justify-center text-white font-black text-2xl">${t.name[0]}</div>
+                            <div>
+                                <h4 class="text-white font-black text-base italic tracking-tight">${t.name}</h4>
+                                <p class="text-[10px] text-[#5a7a96] font-bold uppercase tracking-widest">${t.date} • ${t.sector}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xl font-black font-mono ${t.action === 'BUY' ? 'text-[#10b981]' : 'text-red-500'} tracking-tighter">${t.action} ${t.ticker}</p>
+                            <p class="text-[10px] text-[#5a7a96] font-bold uppercase tracking-widest">${t.value}</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center mt-6 pt-6 border-t border-[#141e30]">
+                        <a href="${t.receipt}" target="_blank" class="flex items-center gap-2 text-[10px] font-bold text-[#5a7a96] hover:text-[#10b981] transition-colors">
+                            <i data-lucide="external-link" size="14"></i> VERIFY ON GOV PORTAL
+                        </a>
+                        <button onclick="toggleModal()" class="bg-[#141e30] text-[9px] font-black text-[#10b981] px-4 py-2 rounded-lg border border-[#10b981]/20 hover:bg-[#10b981] hover:text-[#03070c] transition-all">
+                            MIRROR TRADE
+                        </button>
+                    </div>
+                </div>
+            `).join('') : `<div class="glass-card rounded-3xl p-12 text-center text-[#5a7a96] font-bold uppercase tracking-widest italic">No matches for "${searchText}"</div>`;
+           
+            // Sidebar Update
+            document.getElementById('leaderboard').innerHTML = traders.sort((a,b) => b.winRate - a.winRate).map(t => `
+                <div class="flex items-center justify-between p-1">
+                    <span class="text-xs font-bold text-white italic">${t.name}</span>
+                    <span class="text-xs font-mono text-[#10b981] font-black">${t.winRate}%</span>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // Logic Listeners
+        document.getElementById('main-search').oninput = (e) => { searchText = e.target.value; updateFeed(); };
+       
+        document.getElementById('filter-toggle').onclick = () => {
+            const badge = document.getElementById('filter-badge');
+            if (activeFilter === 'ALL') { activeFilter = 'BUY'; badge.classList.remove('hidden'); badge.innerText = 'B'; }
+            else if (activeFilter === 'BUY') { activeFilter = 'SELL'; badge.innerText = 'S'; }
+            else { activeFilter = 'ALL'; badge.classList.add('hidden'); }
+            updateFeed();
+        };
+
+        window.onload = () => {
+            updateFeed();
+            // Trigger Pro Alert after 3s
+            setTimeout(() => { document.getElementById('alert-toast').classList.remove('hidden'); }, 3000);
+        };
+    </script>
+</body>
+</html>
+
